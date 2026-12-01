@@ -3,20 +3,20 @@
 
 static int topbar = 0;                      /* -b  option; if 0, dmenu appears at bottom     */
 static const unsigned int alpha = 0xC0; /* -fn option overrides fonts[0]; default X11 font or font set */
-static char font[] = "Misc Tamzen:size=10";
-static const char *fonts[] = { font };
+static char font[256] = "monospace:size=20";
+static const char *fonts[] = { font, "monospace:size=20" };
 static const char *prompt      = NULL;      /* -p  option; prompt to the left of input field */
 
-static char normfgcolor[] = "#e4e4e4";
-static char normbgcolor[] = "#424242";
-static char selfgcolor[]  = "#e4e4e4";
-static char selbgcolor[]  = "#575757";
+static char normfgcolor[256] = "#bbbbbb";
+static char normbgcolor[256] = "#222222";
+static char selfgcolor[256]  = "#eeeeee";
+static char selbgcolor[256]  = "#005577";
 static char *colors[SchemeLast][2] = {
-	/*     fg         bg       */
+ 	/*     fg         bg       */
 	[SchemeNorm] = { normfgcolor, normbgcolor },
 	[SchemeSel]  = { selfgcolor,  selbgcolor  },
-	[SchemeOut]  = { "#424242",   "#e4e4e4" },
-};
+	[SchemeOut]  = { "#000000",   "#00ffff" },
+ };
 
 static const unsigned int alphas[SchemeLast][2] = {
 	[SchemeNorm] = { OPAQUE, alpha },
@@ -42,10 +42,9 @@ static unsigned int border_width = 5;
  * Xresources preferences to load at startup
  */
 ResourcePref resources[] = {
-	{ "dmenufont",        STRING, &font },
+	{ "dmenufont",   STRING, &font },
 	{ "color7",      STRING, &normfgcolor },
-	{ "color0", STRING, &normbgcolor },
-	{ "color15",  STRING, &selfgcolor },
-	{ "color8",  STRING, &selbgcolor },
-	{ "prompt",      STRING, &prompt },
+	{ "color0",      STRING, &normbgcolor },
+	{ "color15",     STRING, &selfgcolor },
+	{ "color8",      STRING, &selbgcolor },
 };
