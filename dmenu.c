@@ -623,12 +623,12 @@ resource_load(XrmDatabase db, char *name, enum resource_type rtype, void *dst)
 	XrmValue ret;
 	snprintf(fullname, sizeof(fullname), "%s.%s", "dmenu", name);
 	fullname[sizeof(fullname) - 1] = '\0';
-	XrmGetResource(db, fullname, "*", &type, &ret);
-	if (!(ret.addr == NULL || strncmp("String", type, 64)))
+	if (XrmGetResource(db, fullname, "*", &type, &ret) && ret.addr && !strcmp(type, "String"))
 	{
 		switch (rtype) {
 		case STRING:
-			strcpy(sdst, ret.addr);
+			strncpy(sdst, ret.addr, 255);
+			sdst[255] = '\0';
 			break;
 		case INTEGER:
 			*idst = strtoul(ret.addr, NULL, 10);
@@ -647,13 +647,15 @@ load_xresources(void)
 	char *resm;
 	XrmDatabase db;
 	ResourcePref *p;
-	display = XOpenDisplay(NULL);
+
+	if (!(display = XOpenDisplay(NULL)))
+		return; /* main() reports "cannot open display" later */
 	resm = XResourceManagerString(display);
-	if (!resm)
-		return;
-	db = XrmGetStringDatabase(resm);
-	for (p = resources; p < resources + LENGTH(resources); p++)
-		resource_load(db, p->name, p->type, p->dst);
+	if (resm && (db = XrmGetStringDatabase(resm))) {
+		for (p = resources; p < resources + LENGTH(resources); p++)
+			resource_load(db, p->name, p->type, p->dst);
+		XrmDestroyDatabase(db);
+	}
 	XCloseDisplay(display);
 }
 
@@ -712,7 +714,7 @@ setup(void)
 #endif
 	/* init appearance */
 	for (j = 0; j < SchemeLast; j++)
-		scheme[j] = drw_scm_create(drw, colors[j], alphas[i], 2);
+		scheme[j] = drw_scm_create(drw, colors[j], alphas[j], 2);
 
 	clip = XInternAtom(dpy, "CLIPBOARD",   False);
 	utf8 = XInternAtom(dpy, "UTF8_STRING", False);
